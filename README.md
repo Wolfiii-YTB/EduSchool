@@ -144,6 +144,22 @@ client/src/
 
 Les données sont stockées dans `server/data/eduschool.db` (ignoré par Git).
 
+## 🌍 Déploiement
+
+### GitHub Pages (front-end)
+
+Le workflow [`.github/workflows/pages.yml`](.github/workflows/pages.yml) construit le client et le publie sur GitHub Pages.
+
+1. Poussez sur `main`.
+2. Dans **Settings → Pages**, choisissez **Source : GitHub Actions**.
+3. Le site est publié sur `https://<utilisateur>.github.io/EduSchool/` (le build utilise `VITE_BASE=/EduSchool/`).
+
+> ⚠️ **GitHub Pages ne peut héberger que le front-end statique.** Tant que la source Pages reste sur « Deploy from a branch », GitHub affiche le `README.md` à la place du site. De plus, l'API Node/Express + SQLite ne peut pas tourner sur Pages : hébergez-la séparément (Render, Railway, Fly.io, VPS…) puis renseignez son adresse dans la variable de dépôt **`VITE_API_URL`** (Settings → Secrets and variables → Actions → Variables), par exemple `https://eduschool-api.onrender.com`. Sans cette variable, le site publié affiche l’accueil mais la connexion aux données échoue.
+
+### Développement local
+
+Le mode local utilise le proxy Vite (`/api` → `http://localhost:5000`) et n’a besoin d’aucune variable.
+
 ## 🤝 Contribuer
 
 Les issues et pull requests sont bienvenues : utilisez les modèles `.github/ISSUE_TEMPLATE`.

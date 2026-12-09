@@ -1,4 +1,7 @@
-const BASE = '/api';
+// En local, le proxy Vite renvoie vers l'API Express.
+// En production (ex. GitHub Pages), définir VITE_API_URL vers l'API hébergée.
+const API_ORIGIN = (import.meta.env.VITE_API_URL as string | undefined)?.replace(/\/$/, '') || '';
+const BASE = `${API_ORIGIN}/api`;
 const TOKEN_KEY = 'eduschool_token';
 
 export const getToken = () => localStorage.getItem(TOKEN_KEY);

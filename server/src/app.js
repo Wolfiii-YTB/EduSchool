@@ -15,7 +15,10 @@ if (db.prepare('SELECT COUNT(*) AS n FROM tenants').get().n === 0) {
 const app = express();
 const PORT = process.env.PORT || 5000;
 
-app.use(cors({ origin: ['http://localhost:5173', 'http://localhost:3000'], credentials: true }));
+// Origines autorisées : CORS_ORIGIN="https://mon-site.github.io,https://autre.fr"
+// Par défaut, toutes les origines sont acceptées (authentification par jeton Bearer, sans cookie).
+const allowedOrigins = (process.env.CORS_ORIGIN || '').split(',').map((o) => o.trim()).filter(Boolean);
+app.use(cors({ origin: allowedOrigins.length ? allowedOrigins : true }));
 app.use(express.json({ limit: '2mb' }));
 
 app.get('/api/health', (_req, res) => res.json({ ok: true, service: 'EduSchool API' }));

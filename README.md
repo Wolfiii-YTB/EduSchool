@@ -154,7 +154,23 @@ Le workflow [`.github/workflows/pages.yml`](.github/workflows/pages.yml) constru
 2. Dans **Settings → Pages**, choisissez **Source : GitHub Actions**.
 3. Le site est publié sur `https://<utilisateur>.github.io/EduSchool/` (le build utilise `VITE_BASE=/EduSchool/`).
 
-> ⚠️ **GitHub Pages ne peut héberger que le front-end statique.** Tant que la source Pages reste sur « Deploy from a branch », GitHub affiche le `README.md` à la place du site. De plus, l'API Node/Express + SQLite ne peut pas tourner sur Pages : hébergez-la séparément (Render, Railway, Fly.io, VPS…) puis renseignez son adresse dans la variable de dépôt **`VITE_API_URL`** (Settings → Secrets and variables → Actions → Variables), par exemple `https://eduschool-api.onrender.com`. Sans cette variable, le site publié affiche l’accueil mais la connexion aux données échoue.
+> ⚠️ **GitHub Pages ne peut héberger que le front-end statique.** Tant que la source Pages reste sur « Deploy from a branch », GitHub affiche le `README.md` à la place du site. L'API Node/Express + SQLite doit être hébergée séparément.
+
+### Héberger l'API gratuitement (Render)
+
+Le fichier [`render.yaml`](render.yaml) est prêt à l'emploi :
+
+1. Créez un compte sur [render.com](https://render.com) (gratuit) puis **New + → Blueprint**.
+2. Sélectionnez votre dépôt GitHub : Render lit `render.yaml` et crée le service `eduschool-api` (plan gratuit, dossier `server`, health check `/api/health`).
+3. Une fois déployé, copiez l'URL de l'API affichée, par exemple `https://eduschool-api.onrender.com`.
+4. Dans GitHub : **Settings → Secrets and variables → Actions → Variables → New repository variable**
+   - **Name** : `VITE_API_URL`
+   - **Value** : `https://eduschool-api.onrender.com`
+5. Dans **Settings → Pages**, mettez **Source : GitHub Actions**, puis poussez sur `main`.
+
+Le site `https://<utilisateur>.github.io/EduSchool/` utilisera alors votre API.
+
+> ℹ️ Sur le plan gratuit Render, le service s'endort après quelques minutes d'inactivité : la première requête peut prendre ~30 secondes. Le système de fichiers est éphémère : la base SQLite est recréée et re-remplie automatiquement avec les données de démonstration à chaque redémarrage — suffisant pour une démo. Pour une vraie persistance, utilisez un disque Render (payant) ou un VPS gratuit (Oracle Cloud Free Tier), ou un service de base gérée.
 
 ### Développement local
 

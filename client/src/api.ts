@@ -10,18 +10,29 @@ export const clearToken = () => localStorage.removeItem(TOKEN_KEY);
 
 async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
   const token = getToken();
-  const res = await fetch(BASE + path, {
-    ...options,
-    headers: {
-      'Content-Type': 'application/json',
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
-      ...(options.headers || {}),
-    },
-  });
-  const data = await res.json().catch(() => ({}));
+  let res: Response;
+  try {
+    res = await fetch(BASE + path, {
+      ...options,
+      headers: {
+        'Content-Type': 'application/json',
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        ...(options.headers || {}),
+      },
+    });
+  } catch {
+    throw new Error('Le serveur est injoignable. Vérifiez votre connexion, ou lancez l’API avec « npm run dev ».');
+  }
+
+  const isJson = (res.headers.get('content-type') || '').includes('application/json');
+  const data: any = isJson ? await res.json().catch(() => ({})) : {};
+
   if (!res.ok) {
     if (res.status === 401 && path !== '/auth/login') clearToken();
-    throw new Error((data as any).error || 'Une erreur est survenue');
+    const fallback = res.status === 404
+      ? 'Le serveur API n’est pas disponible sur ce site. Configurez VITE_API_URL avec l’adresse de votre API hébergée.'
+      : `Une erreur est survenue (code ${res.status}).`;
+    throw new Error(data.error || fallback);
   }
   return data as T;
 }

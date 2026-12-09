@@ -1,0 +1,30 @@
+import 'dotenv/config';
+import express from 'express';
+import cors from 'cors';
+import authRoutes from './routes/auth.js';
+import apiRoutes from './routes/api.js';
+import schoolRoutes from './routes/school.js';
+import db from './db.js';
+
+// Première exécution : on initialise automatiquement la base de démonstration.
+if (db.prepare('SELECT COUNT(*) AS n FROM tenants').get().n === 0) {
+  await import('./seed.js');
+}
+
+const app = express();
+const PORT = process.env.PORT || 5000;
+
+app.use(cors({ origin: ['http://localhost:5173', 'http://localhost:3000'], credentials: true }));
+app.use(express.json({ limit: '2mb' }));
+
+app.get('/api/health', (_req, res) => res.json({ ok: true, service: 'EduSchool API' }));
+app.use('/api/auth', authRoutes);
+app.use('/api', apiRoutes);
+app.use('/api', schoolRoutes);
+
+app.use((err, _req, res, _next) => {
+  console.error(err);
+  res.status(500).json({ error: 'Erreur interne du serveur' });
+});
+
+app.listen(PORT, () => console.log(`🚀 EduSchool API démarrée sur http://localhost:${PORT}`));

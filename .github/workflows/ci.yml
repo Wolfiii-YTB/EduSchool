@@ -1,0 +1,46 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout du dépôt
+        uses: actions/checkout@v4
+
+      - name: Configuration de Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            server/package-lock.json
+            client/package-lock.json
+
+      - name: Installation des dépendances
+        run: |
+          npm ci
+          npm --prefix server ci
+          npm --prefix client ci
+
+      - name: Initialisation de la base de démonstration
+        run: npm --prefix server run seed
+
+      - name: Démarrage de l’API
+        run: npm --prefix server start &
+
+      - name: Attente de l’API
+        run: npx --yes wait-on http://localhost:5000/api/health --timeout 30000
+
+      - name: Test des endpoints (smoke test)
+        run: npm --prefix server run smoke
+
+      - name: Vérification du build front-end
+        run: npm run build

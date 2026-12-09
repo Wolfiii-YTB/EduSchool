@@ -201,10 +201,25 @@ router.get('/users', (req, res) => {
 router.post('/users', requireRole(...SCHOOL_ADMINS, 'secretary', 'company_admin'), (req, res) => {
   const { first_name, last_name, email, role, phone, avatar } = req.body;
   if (!first_name || !last_name || !email || !role) return res.status(400).json({ error: 'Champs obligatoires manquants' });
-  if (get('SELECT id FROM users WHERE lower(email)=lower(?)', email)) return res.status(400).json({ error: 'Cet email existe déjà' });
-  const r = run('INSERT INTO users (tenant_id,email,password_hash,first_name,last_name,role,avatar,phone) VALUES (?,?,?,?,?,?,?,?)',
-    req.user.tenant_id, email, hashPassword('password123'), first_name, last_name, role, avatar || `${first_name[0]}${last_name[0]}`, phone || '');
-  res.status(201).json(get('SELECT id,first_name,last_name,email,role,avatar,phone,status FROM users WHERE id=?', r.lastInsertRowid));
+  if (get('SELECT id FROM users WHERE tenant_id=? AND lower(email)=lower(?)', req.user.tenant_id, email)) {
+    return res.status(400).json({ error: 'Cet email existe déjà dans cet espace' });
+  }
+  const id = db.transaction(() => {
+    let account = get('SELECT * FROM accounts WHERE lower(email)=lower(?)', email);
+    if (!account) {
+      const aid = run(`INSERT INTO accounts (email,password_hash,first_name,last_name,avatar,phone)
+        VALUES (?,?,?,?,?,?)`, email.toLowerCase(), hashPassword('password123'), first_name, last_name,
+        avatar || `${first_name[0]}${last_name[0]}`, phone || '').lastInsertRowid;
+      account = get('SELECT * FROM accounts WHERE id=?', aid);
+    }
+    const uid = run('INSERT INTO users (tenant_id,email,password_hash,first_name,last_name,role,avatar,phone) VALUES (?,?,?,?,?,?,?,?)',
+      req.user.tenant_id, email, account.password_hash, first_name, last_name, role,
+      avatar || `${first_name[0]}${last_name[0]}`, phone || '').lastInsertRowid;
+    run('INSERT OR IGNORE INTO memberships (account_id,tenant_id,user_id,role) VALUES (?,?,?,?)',
+      account.id, req.user.tenant_id, uid, role);
+    return uid;
+  })();
+  res.status(201).json(get('SELECT id,first_name,last_name,email,role,avatar,phone,status FROM users WHERE id=?', id));
 });
 router.patch('/users/:id', (req, res) => {
   const target = get('SELECT * FROM users WHERE id=? AND tenant_id=?', req.params.id, req.user.tenant_id);

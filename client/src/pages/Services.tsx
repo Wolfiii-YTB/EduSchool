@@ -3,7 +3,8 @@ import { useSearchParams } from 'react-router-dom';
 import { BookOpen, CheckCircle2, Grid2X2, Laptop, LifeBuoy, Library, Plus, RotateCcw, Sparkles, Wallet } from 'lucide-react';
 import { api, fmtDate, fmtShort } from '../api';
 import { useAuth } from '../context/AuthContext';
-import { Badge, Card, CardTitle, EmptyState, Modal, PageHeader, StatCard, statusMeta, Tabs } from '../components/UI';
+import { Badge, Card, CardTitle, EmptyState, Modal, PageHeader, StatCard, Tabs } from '../components/UI';
+import { statusMeta } from '../utils/meta';
 
 export default function Services() {
   const { user } = useAuth();

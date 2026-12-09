@@ -3,7 +3,8 @@ import { useSearchParams } from 'react-router-dom';
 import { BriefcaseBusiness, CalendarCheck, CheckCircle2, Clock3, Plus, Users } from 'lucide-react';
 import { api, fmtDate, fmtShort } from '../api';
 import { useAuth } from '../context/AuthContext';
-import { Avatar, Badge, Card, CardTitle, EmptyState, Modal, PageHeader, Progress, StatCard, statusMeta, Tabs } from '../components/UI';
+import { Avatar, Badge, Card, CardTitle, EmptyState, Modal, PageHeader, Progress, StatCard, Tabs } from '../components/UI';
+import { statusMeta } from '../utils/meta';
 
 export default function Enterprise() {
   const { user } = useAuth();

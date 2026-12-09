@@ -4,6 +4,7 @@ import cors from 'cors';
 import authRoutes from './routes/auth.js';
 import apiRoutes from './routes/api.js';
 import schoolRoutes from './routes/school.js';
+import organizationRoutes from './routes/organizations.js';
 import db from './db.js';
 
 // Première exécution : on initialise automatiquement la base de démonstration.
@@ -21,6 +22,7 @@ app.get('/api/health', (_req, res) => res.json({ ok: true, service: 'EduSchool A
 app.use('/api/auth', authRoutes);
 app.use('/api', apiRoutes);
 app.use('/api', schoolRoutes);
+app.use('/api', organizationRoutes);
 
 app.use((err, _req, res, _next) => {
   console.error(err);

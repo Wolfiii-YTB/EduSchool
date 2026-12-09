@@ -3,7 +3,7 @@ import { useSearchParams } from 'react-router-dom';
 import { Bell, BookOpen, CalendarDays, Building2, Plus, School as SchoolIcon, Settings, ShieldCheck, Trash2, UserCog, Users } from 'lucide-react';
 import { api, fmtDate, fmtShort } from '../api';
 import { useAuth } from '../context/AuthContext';
-import { roleLabel } from '../components/Layout';
+import { roleLabel } from '../utils/meta';
 import { Avatar, Badge, Card, CardTitle, EmptyState, Modal, PageHeader, StatCard, Tabs } from '../components/UI';
 
 const tabs = [

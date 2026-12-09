@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react';
 import { AlertTriangle, CalendarCheck, Check, ClipboardList, Clock3, Plus, UserCheck, Users, X } from 'lucide-react';
 import { api, fmtDate, fmtShort } from '../api';
 import { useAuth } from '../context/AuthContext';
-import { attendanceMeta, Avatar, Badge, Card, CardTitle, EmptyState, Modal, PageHeader, StatCard, Tabs } from '../components/UI';
+import { Avatar, Badge, Card, CardTitle, EmptyState, Modal, PageHeader, StatCard, Tabs } from '../components/UI';
+import { attendanceMeta } from '../utils/meta';
 
 const statuses = [
   { id: 'present', label: 'Présent', icon: Check, color: 'bg-emerald-600' },

@@ -9,6 +9,7 @@ const daysAgo = (n) => addDays(-n);
 const pick = (arr, i) => arr[i % arr.length];
 
 const tables = [
+  'memberships', 'accounts',
   'personalizations', 'applications', 'workspace_members', 'workspaces', 'support_tickets',
   'devices', 'fees', 'book_loans', 'books', 'survey_responses', 'surveys',
   'quiz_attempts', 'quizzes', 'textbooks', 'orientation_meetings', 'nurse_appointments',
@@ -89,6 +90,8 @@ db.transaction(() => {
 
   // ---- Company users ----
   const boss = user(companyId, 'Alexandre', 'Lefèvre', 'company_admin', { avatar: 'AL' });
+  // Le super administrateur est aussi membre de l'espace entreprise (même identité)
+  user(companyId, 'Super', 'Admin', 'company_admin', { avatar: 'SA', email: 'super.admin@lycee.fr' });
   const employees = [
     user(companyId, 'Camille', 'Renard', 'employee'),
     user(companyId, 'Yanis', 'Morel', 'employee'),
@@ -96,6 +99,10 @@ db.transaction(() => {
     user(companyId, 'Hugo', 'Marchand', 'employee'),
     user(companyId, 'Lina', 'Barbier', 'employee'),
   ];
+  // Une même personne, deux espaces (scolaire + entreprise)
+  const dualEmail = 'camille.dual@eduschool.fr';
+  const dualSchool = user(schoolId, 'Camille', 'Dual', 'teacher', { avatar: 'CD', email: dualEmail });
+  const dualCompany = user(companyId, 'Camille', 'Dual', 'employee', { avatar: 'CD', email: dualEmail });
 
   // ---- Classes / subjects ----
   const classDefs = [
@@ -481,6 +488,27 @@ db.transaction(() => {
       user_id: uid, theme: i % 5 === 0 ? 'dark' : 'light',
       accent: ['#4f46e5', '#0ea5e9', '#22c55e', '#f59e0b', '#ec4899'][i % 5],
       locale: 'fr', widgets: JSON.stringify(['timeline', 'agenda', 'grades', 'announcements']) }));
+
+  // ===================== Identités personnelles & appartenances =====================
+  const allUsers = db.prepare('SELECT * FROM users ORDER BY id').all();
+  const accountByEmail = new Map();
+  const ownerSeen = new Set();
+  allUsers.forEach((u) => {
+    let accountId = accountByEmail.get(u.email.toLowerCase());
+    if (!accountId) {
+      accountId = insert('accounts', {
+        email: u.email.toLowerCase(), password_hash: u.password_hash,
+        first_name: u.first_name, last_name: u.last_name,
+        avatar: u.avatar || `${u.first_name[0]}${u.last_name[0]}`, phone: u.phone || '', status: 'active',
+      });
+      accountByEmail.set(u.email.toLowerCase(), accountId);
+    }
+    const ownerRoles = ['principal', 'admin', 'company_admin', 'super_admin'];
+    const isOwner = ownerRoles.includes(u.role) && !ownerSeen.has(u.tenant_id) ? 1 : 0;
+    if (isOwner) ownerSeen.add(u.tenant_id);
+    insert('memberships', { account_id: accountId, tenant_id: u.tenant_id, user_id: u.id,
+      role: u.role, is_owner: isOwner, status: 'active' });
+  });
 
   console.log('✅ Base de données initialisée avec des données de démonstration.');
   console.log('   Comptes de démo (mot de passe : password123) :');

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { KeyRound, Lock, LogOut, Mail, Phone, Save, ShieldCheck, UserRound } from 'lucide-react';
 import { api } from '../api';
 import { useAuth } from '../context/AuthContext';
-import { roleLabel } from '../components/Layout';
+import { roleLabel } from '../utils/meta';
 import { Avatar, Badge, Card, CardTitle, PageHeader } from '../components/UI';
 
 export default function Profile() {

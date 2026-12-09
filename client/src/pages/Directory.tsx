@@ -3,7 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { Mail, Phone, Search, UserRound, Users } from 'lucide-react';
 import { api } from '../api';
 import { useAuth } from '../context/AuthContext';
-import { roleLabel } from '../components/Layout';
+import { roleLabel } from '../utils/meta';
 import { Avatar, Badge, Card, EmptyState, Modal, PageHeader, StatCard } from '../components/UI';
 
 const roleTone: Record<string, any> = {

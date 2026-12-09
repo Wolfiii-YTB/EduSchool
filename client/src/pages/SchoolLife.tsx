@@ -3,7 +3,8 @@ import { useSearchParams } from 'react-router-dom';
 import { AlertTriangle, CalendarCheck, Check, ClipboardList, Clock3, Gift, Plus, ShieldCheck, Users, X } from 'lucide-react';
 import { api, fmtDate, fmtShort } from '../api';
 import { useAuth } from '../context/AuthContext';
-import { Avatar, Badge, Card, CardTitle, EmptyState, Modal, PageHeader, StatCard, statusMeta, Tabs } from '../components/UI';
+import { Avatar, Badge, Card, CardTitle, EmptyState, Modal, PageHeader, StatCard, Tabs } from '../components/UI';
+import { statusMeta } from '../utils/meta';
 
 const attendanceStatuses = [
   { id: 'present', label: 'Présent', icon: Check, color: 'bg-emerald-600' },

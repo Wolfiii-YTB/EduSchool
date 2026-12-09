@@ -20,10 +20,16 @@ import Tracking from './pages/Tracking';
 import Learning from './pages/Learning';
 import Services from './pages/Services';
 import Personalization from './pages/Personalization';
+import PublicLayout from './components/PublicLayout';
+import Landing from './pages/Landing';
+import Pricing from './pages/Pricing';
+import SpaceChooser from './pages/SpaceChooser';
+import MyAccount from './pages/MyAccount';
+import Signup from './pages/Signup';
 
 function Protected({ children }: { children: React.ReactNode }) {
   const { user } = useAuth();
-  return user ? <>{children}</> : <Navigate to="/login" replace />;
+  return user ? <>{children}</> : <Navigate to="/accueil" replace />;
 }
 
 function Guard({ allow, space, children }: { allow?: string[]; space?: 'school' | 'company'; children: React.ReactNode }) {
@@ -34,12 +40,18 @@ function Guard({ allow, space, children }: { allow?: string[]; space?: 'school' 
 }
 
 export default function App() {
-  const { user, loading } = useAuth();
+  const { user, spaces, loading } = useAuth();
   if (loading) return <div className="grid min-h-screen place-items-center"><Loading /></div>;
 
   return (
     <Routes>
-      <Route path="/login" element={user ? <Navigate to="/" replace /> : <Login />} />
+      <Route element={<PublicLayout />}>
+        <Route path="/accueil" element={<Landing />} />
+        <Route path="/tarifs" element={<Pricing />} />
+      </Route>
+      <Route path="/login" element={user ? <Navigate to={spaces.length > 1 ? '/choisir-espace' : '/'} replace /> : <Login />} />
+      <Route path="/inscription" element={user ? <Navigate to={spaces.length > 1 ? '/choisir-espace' : '/'} replace /> : <Signup />} />
+      <Route path="/choisir-espace" element={user ? <SpaceChooser /> : <Navigate to="/login" replace />} />
       <Route element={<Protected><Layout /></Protected>}>
         <Route index element={<Dashboard />} />
         <Route path="grades" element={<Guard space="school"><Grades /></Guard>} />
@@ -56,8 +68,9 @@ export default function App() {
         <Route path="documents" element={<Documents />} />
         <Route path="directory" element={<Directory />} />
         <Route path="enterprise" element={<Guard space="company"><Enterprise /></Guard>} />
-        <Route path="admin" element={<Guard allow={['admin', 'principal', 'vice_principal', 'secretary', 'company_admin', 'it_admin']}><Admin /></Guard>} />
+        <Route path="admin" element={<Guard allow={['super_admin', 'admin', 'principal', 'vice_principal', 'secretary', 'company_admin', 'it_admin']}><Admin /></Guard>} />
         <Route path="profile" element={<Profile />} />
+        <Route path="mon-compte" element={<MyAccount />} />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>

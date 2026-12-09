@@ -18,6 +18,22 @@ export interface User {
   tenant_id?: number;
 }
 
+export interface Space {
+  membership_id: number;
+  tenant_id: number;
+  user_id: number;
+  role: Role | string;
+  is_owner: number;
+  name: string;
+  type: 'school' | 'company';
+  subtitle: string;
+  logo: string;
+  primary_color: string;
+  members?: number;
+  current?: boolean;
+  can_manage?: boolean;
+}
+
 export interface Tenant {
   id: number;
   name: string;

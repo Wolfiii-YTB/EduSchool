@@ -1,16 +1,19 @@
 import { createContext, useContext, useEffect, useState } from 'react';
 import { api, clearToken, getToken, setToken } from '../api';
-import type { Tenant, User } from '../types';
+import type { Space, Tenant, User } from '../types';
 
 type AuthValue = {
   user: User | null;
   tenant: Tenant | null;
+  account: any | null;
+  spaces: Space[];
   loading: boolean;
-  login: (email: string, password: string) => Promise<void>;
+  login: (email: string, password: string) => Promise<Space[]>;
+  register: (payload: Record<string, string>) => Promise<Space[]>;
   logout: () => void;
   refresh: () => Promise<void>;
   switchTenant: (id: number) => Promise<void>;
-  tenants: Tenant[];
+  tenants: Space[];
 };
 
 const Ctx = createContext<AuthValue>(null as any);
@@ -18,7 +21,8 @@ const Ctx = createContext<AuthValue>(null as any);
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [tenant, setTenant] = useState<Tenant | null>(null);
-  const [tenants, setTenants] = useState<Tenant[]>([]);
+  const [account, setAccount] = useState<any | null>(null);
+  const [spaces, setSpaces] = useState<Space[]>([]);
   const [loading, setLoading] = useState(true);
 
   const load = async () => {
@@ -27,9 +31,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       const [me, settings] = await Promise.all([api.get<any>('/auth/me'), api.get<any>('/settings')]);
       setUser(me);
       setTenant(settings);
-      if (me.role === 'super_admin') {
-        api.get<any>('/auth/tenants').then(setTenants).catch(() => {});
-      }
+      setAccount(me.account || null);
+      setSpaces(me.spaces || []);
     } catch {
       clearToken();
       setUser(null);
@@ -46,22 +49,42 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setToken(data.token);
     setUser(data.user);
     setTenant(data.tenant);
+    setAccount(data.account);
+    setSpaces(data.spaces || []);
+    return data.spaces || [];
+  };
+
+  const register = async (payload: Record<string, string>) => {
+    const data = await api.post<any>('/auth/register', payload);
+    setToken(data.token);
+    setUser(data.user);
+    setTenant(data.tenant);
+    setAccount(data.account);
+    setSpaces(data.spaces || []);
+    return data.spaces || [];
   };
 
   const logout = () => {
     clearToken();
     setUser(null);
     setTenant(null);
-    setTenants([]);
+    setAccount(null);
+    setSpaces([]);
   };
 
   const switchTenant = async (id: number) => {
     const data = await api.post<any>(`/auth/switch-tenant/${id}`);
     setToken(data.token);
     setTenant(data.tenant);
+    setUser(data.user);
+    setSpaces(data.spaces || spaces);
   };
 
-  return <Ctx.Provider value={{ user, tenant, loading, login, logout, refresh: load, switchTenant, tenants }}>{children}</Ctx.Provider>;
+  return (
+    <Ctx.Provider value={{ user, tenant, account, spaces, loading, login, register, logout, refresh: load, switchTenant, tenants: spaces }}>
+      {children}
+    </Ctx.Provider>
+  );
 }
 
 export const useAuth = () => useContext(Ctx);

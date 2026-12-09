@@ -9,7 +9,7 @@ import {
 import { Bar, BarChart, CartesianGrid, Cell, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { api, fmtDate, fmtShort } from '../api';
 import { useAuth } from '../context/AuthContext';
-import { roleLabel } from '../components/Layout';
+import { roleLabel } from '../utils/meta';
 import { Avatar, Badge, Card, CardTitle, GradeChip, Progress, StatCard } from '../components/UI';
 import type { Overview } from '../types';
 

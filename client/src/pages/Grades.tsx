@@ -3,7 +3,7 @@ import { Bar, BarChart, CartesianGrid, Cell, ResponsiveContainer, Tooltip, XAxis
 import { Award, Filter, Plus, Search, Trash2, TrendingUp } from 'lucide-react';
 import { api, fmtDate } from '../api';
 import { useAuth } from '../context/AuthContext';
-import { Badge, Card, CardTitle, EmptyState, GradeChip, gradeTone, Modal, PageHeader, StatCard, Tabs } from '../components/UI';
+import { Badge, Card, CardTitle, EmptyState, GradeChip, Modal, PageHeader, StatCard, Tabs } from '../components/UI';
 
 export default function Grades() {
   const { user } = useAuth();

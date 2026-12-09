@@ -1,11 +1,18 @@
 # 🎓 EduSchool — Espace Numérique de Travail
 
-[![CI](https://github.com/YOUR_USERNAME/EduSchool/actions/workflows/ci.yml/badge.svg)](https://github.com/YOUR_USERNAME/EduSchool/actions/workflows/ci.yml)
+[![CI](https://github.com/Wolfiii-YTB/EduSchool/actions/workflows/ci.yml/badge.svg)](https://github.com/Wolfiii-YTB/EduSchool/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
 Une plateforme **full-stack** qui réunit un **ENT scolaire complet** (inspiré de Pronote et EcoleDirecte) et un **espace de travail entreprise** dans une seule application sécurisée.
 
-> Remplacez `YOUR_USERNAME` dans le badge CI par votre identifiant GitHub.
+> Remplacez `Wolfiii-YTB` dans le badge CI par votre identifiant GitHub.
+
+### 🌐 Site public
+
+- `/accueil` : page d’accueil pour les nouveaux visiteurs, avec **vidéo de présentation intégrée** (lecture directe sur le site), fonctionnalités, espaces établissement/entreprise et appel à l’action
+- `/tarifs` : formules Découverte / Établissement / Entreprise, bascule mensuel-annuel, FAQ et contact
+- `/inscription` : création d’une **vraie session** (compte personnel + premier espace école ou entreprise)
+- Un visiteur non connecté arrive sur `/accueil` ; le bouton **Se connecter** mène à la page de connexion avec les comptes de démonstration
 
 ---
 
@@ -51,6 +58,20 @@ Une plateforme **full-stack** qui réunit un **ENT scolaire complet** (inspiré 
 
 Projets, tâches, congés, feuilles de temps, équipes, annuaire, messagerie, documents, administration — avec responsable et employé.
 
+### 👤 Mon compte personnel & permissions
+
+Chaque personne possède **une seule identité** (email + mot de passe) qui peut appartenir à **plusieurs espaces** : une école, une entreprise, ou les deux.
+
+- **`/choisir-espace`** : après connexion, si vous avez plusieurs espaces, une page vous demande **où vous connecter précisément** (école ou entreprise), avec le rôle associé à chacun.
+- **`/mon-compte`** : votre page perso pour :
+  - voir tous vos espaces et votre rôle dans chacun,
+  - **créer une école ou une entreprise** en un clic (vous en devenez propriétaire),
+  - **inviter des personnes** par email et leur **donner un rôle / des permissions** (proviseur, enseignant, CPE, secrétaire, élève, parent, responsable, collaborateur…),
+  - modifier ou retirer les permissions, suspendre un membre,
+  - supprimer un espace dont vous êtes propriétaire.
+- Bascule rapide entre vos espaces depuis la barre latérale.
+- Un compte de démo **« École + Entreprise »** (`camille.dual@eduschool.fr`) illustre le cas d’une personne à la fois dans une école et une entreprise.
+
 ---
 
 ## 🚀 Démarrage
@@ -91,6 +112,7 @@ Mot de passe commun : **`password123`** — des raccourcis sont présents sur la
 | Super admin (2 espaces) | `super.admin@lycee.fr` |
 | Responsable entreprise | `alexandre.lefevre@novatech.fr` |
 | Employé | `camille.renard@novatech.fr` |
+| École **et** entreprise (2 espaces) | `camille.dual@eduschool.fr` |
 
 ---
 

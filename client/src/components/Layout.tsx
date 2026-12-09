@@ -6,11 +6,12 @@ import {
   LayoutDashboard, LogOut, Menu, MessageSquare, School, Search, Settings,
   ShieldCheck, UserCog, Users, X, Building2, HeartPulse, Compass,
   Library, Wallet, Laptop, LifeBuoy, Sparkles, Gift, ClipboardCheck, Palette,
-  Cloud, LayoutGrid, BookMarked,
+  Cloud, LayoutGrid, BookMarked, ArrowRightLeft,
 } from 'lucide-react';
 import { api, fmtShort } from '../api';
 import { useAuth } from '../context/AuthContext';
 import { Avatar } from './UI';
+import { roleLabel } from '../utils/meta';
 
 type Item = { to: string; label: string; icon: any; roles?: string[]; types?: ('school' | 'company')[] };
 
@@ -86,6 +87,7 @@ const groups: { title: string; items: Item[] }[] = [
   {
     title: 'Mon compte',
     items: [
+      { to: '/mon-compte', label: 'Mes espaces & permissions', icon: Building2 },
       { to: '/personalization', label: 'Personnalisation', icon: Palette },
       { to: '/profile', label: 'Mon profil', icon: ShieldCheck },
     ],
@@ -99,7 +101,7 @@ const titles: Record<string, string> = {
   '/learning': 'Manuels, QCM & sondages', '/services': 'Services de l’établissement',
   '/messages': 'Messagerie', '/documents': 'Documents', '/directory': 'Annuaire',
   '/enterprise': 'Espace entreprise', '/admin': 'Administration', '/profile': 'Mon profil',
-  '/personalization': 'Personnalisation',
+  '/personalization': 'Personnalisation', '/mon-compte': 'Mon compte', '/choisir-espace': 'Choix de l’espace',
 };
 
 export default function Layout() {
@@ -143,22 +145,23 @@ export default function Layout() {
 
         {tenant && (
           <div className="relative mx-3 mb-3 rounded-xl border border-white/10 bg-white/[.06] p-3">
-            <button className="flex w-full items-center gap-3 text-left" onClick={() => user?.role === 'super_admin' && setSwitcher(!switcher)}>
+            <button className="flex w-full items-center gap-3 text-left" onClick={() => tenants.length > 1 && setSwitcher(!switcher)}>
               <span className="grid h-9 w-9 place-items-center rounded-lg bg-white/10 text-lg">{tenant.logo}</span>
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-sm font-semibold text-white">{tenant.name}</span>
                 <span className="block text-[11px] text-slate-400">{tenant.type === 'school' ? 'Établissement scolaire' : 'Entreprise'}</span>
               </span>
-              {user?.role === 'super_admin' && <ChevronDown size={15} className={`text-slate-400 transition ${switcher ? 'rotate-180' : ''}`} />}
+              {tenants.length > 1 && <ChevronDown size={15} className={`text-slate-400 transition ${switcher ? 'rotate-180' : ''}`} />}
             </button>
-            {switcher && tenants.length > 0 && (
+            {switcher && tenants.length > 1 && (
               <div className="absolute left-3 right-3 top-full z-50 mt-1 overflow-hidden rounded-xl border border-slate-200 bg-white p-1 shadow-xl">
                 {tenants.map((t) => (
-                  <button key={t.id} onClick={async () => { await switchTenant(t.id); setSwitcher(false); }}
-                    className={`flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm hover:bg-slate-50 ${t.id === tenant.id ? 'text-brand-600' : 'text-slate-700'}`}>
-                    <span>{t.logo}</span><span className="flex-1">{t.name}</span>{t.id === tenant.id && <Check size={14} />}
+                  <button key={t.tenant_id} onClick={async () => { await switchTenant(t.tenant_id); setSwitcher(false); navigate('/'); }}
+                    className={`flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm hover:bg-slate-50 ${t.tenant_id === tenant.id ? 'text-brand-600' : 'text-slate-700'}`}>
+                    <span>{t.logo}</span><span className="flex-1 truncate">{t.name}</span><span className="text-[9px] font-semibold uppercase text-slate-400">{t.role}</span>{t.tenant_id === tenant.id && <Check size={14} />}
                   </button>
                 ))}
+                <NavLink to="/choisir-espace" onClick={() => setSwitcher(false)} className="mt-1 flex items-center justify-center gap-1.5 rounded-lg bg-slate-50 px-3 py-2 text-xs font-bold text-brand-600 hover:bg-brand-50"><ArrowRightLeft size={12} /> Page de connexion des espaces</NavLink>
               </div>
             )}
           </div>
@@ -247,14 +250,3 @@ export default function Layout() {
   );
 }
 
-export function roleLabel(role?: string) {
-  const labels: Record<string, string> = {
-    super_admin: 'Super administrateur', admin: 'Administrateur', principal: 'Proviseur',
-    vice_principal: 'Proviseur adjoint / Censeur', head_teacher: 'Professeur principal',
-    teacher: 'Enseignant', supervisor: 'Surveillant / CPE', secretary: 'Secrétaire scolaire',
-    counselor: 'Conseiller d’orientation', nurse: 'Infirmière', librarian: 'Bibliothécaire',
-    accountant: 'Comptable / Gestionnaire', it_admin: 'Administrateur informatique',
-    student: 'Élève', parent: 'Parent', company_admin: 'Responsable entreprise', employee: 'Employé',
-  };
-  return labels[role || ''] || role || '';
-}

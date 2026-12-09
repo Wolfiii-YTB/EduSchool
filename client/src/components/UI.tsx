@@ -145,34 +145,10 @@ export function Progress({ value, color = '#4f46e5', height = 8 }: { value: numb
   );
 }
 
-export function gradeTone(v: number) {
-  if (v >= 16) return 'green';
-  if (v >= 14) return 'blue';
-  if (v >= 10) return 'indigo';
-  if (v >= 8) return 'amber';
-  return 'red';
-}
-
 export function GradeChip({ value }: { value: number }) {
   const color = value >= 16 ? 'bg-emerald-50 text-emerald-700' : value >= 14 ? 'bg-sky-50 text-sky-700'
     : value >= 10 ? 'bg-brand-50 text-brand-700' : value >= 8 ? 'bg-amber-50 text-amber-700' : 'bg-rose-50 text-rose-700';
   return <span className={`inline-grid min-w-[44px] place-items-center rounded-lg px-2 py-1 text-sm font-bold ${color}`}>{Number(value).toFixed(value % 1 ? 1 : 0)}</span>;
 }
 
-export const attendanceMeta: Record<string, { label: string; tone: keyof typeof tones }> = {
-  present: { label: 'Présent', tone: 'green' },
-  absent: { label: 'Absent', tone: 'red' },
-  late: { label: 'Retard', tone: 'amber' },
-  excused: { label: 'Justifié', tone: 'blue' },
-};
 
-export const statusMeta: Record<string, { label: string; tone: keyof typeof tones }> = {
-  todo: { label: 'À faire', tone: 'slate' },
-  progress: { label: 'En cours', tone: 'blue' },
-  done: { label: 'Terminé', tone: 'green' },
-  pending: { label: 'En attente', tone: 'amber' },
-  approved: { label: 'Approuvé', tone: 'green' },
-  rejected: { label: 'Refusé', tone: 'red' },
-  active: { label: 'Actif', tone: 'green' },
-  planning: { label: 'Planifié', tone: 'indigo' },
-};

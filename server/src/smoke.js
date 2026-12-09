@@ -13,7 +13,7 @@ async function call(path, token, body, method = body ? 'POST' : 'GET') {
 }
 async function login(email) {
   const data = await call('/auth/login', null, { email, password: 'password123' });
-  return { token: data.token, user: data.user };
+  return { token: data.token, user: data.user, spaces: data.spaces };
 }
 
 const results = [];
@@ -92,6 +92,36 @@ results.push('✓ ticket créé');
 await check('ticket traité', () => call(`/tickets/${ticket.id}`, itAdmin.token, { status: 'resolved' }, 'PATCH'));
 await check('espace de travail créé', () => call('/workspaces', principal.token, { name: 'Club smoke', kind: 'club' }));
 await check('préférences enregistrées', () => call('/personalization', student.token, { theme: 'light', accent: '#4f46e5', widgets: ['timeline'] }, 'PUT'));
+
+// Identités personnelles, espaces multiples et permissions
+const dual = await login('camille.dual@eduschool.fr');
+const dualSpaces = await call('/auth/spaces', dual.token);
+results.push(`✓ compte multi-espaces (${dualSpaces.length} espaces : ${dualSpaces.map((s) => s.name).join(', ')})`);
+if (dualSpaces.length < 2) throw new Error('Le compte de démo devrait avoir 2 espaces');
+const switched = await call(`/auth/switch-tenant/${dualSpaces[1].tenant_id}`, dual.token, {}, 'POST');
+results.push(`✓ bascule vers « ${switched.tenant.name} »`);
+const schoolSpace = dualSpaces.find((s) => s.type === 'school');
+const schoolToken = (await call(`/auth/switch-tenant/${schoolSpace.tenant_id}`, dual.token, {}, 'POST')).token;
+
+const signup = await call('/auth/register', null, {
+  first_name: 'Inscription', last_name: 'Smoke', email: `inscription.smoke.${Date.now()}@test.fr`,
+  password: 'motdepasse', organization_name: 'École smoke inscription', organization_type: 'school',
+});
+results.push(`✓ inscription réelle (${signup.user.role} dans ${signup.tenant.name})`);
+const myOrg = await call('/organizations', schoolToken, { name: 'Espace perso smoke', type: 'company' });
+results.push('✓ création d’un espace depuis mon compte perso');
+const member = await call(`/organizations/${myOrg.id}/members`, schoolToken, {
+  email: 'membre.smoke@test.fr', first_name: 'Membre', last_name: 'Smoke', role: 'employee',
+});
+results.push('✓ invitation d’un membre avec permissions');
+const members = await call(`/organizations/${myOrg.id}/members`, schoolToken);
+const target = members.members.find((m) => m.email === 'membre.smoke@test.fr');
+await call(`/organizations/${myOrg.id}/members/${target.membership_id}`, schoolToken, { role: 'company_admin' }, 'PATCH');
+results.push('✓ changement de permission (employee → company_admin)');
+const memberLogin = await login('membre.smoke@test.fr');
+results.push(`✓ connexion du membre invité (${memberLogin.user.role})`);
+await call(`/organizations/${myOrg.id}/members/${target.membership_id}`, schoolToken, null, 'DELETE');
+results.push('✓ retrait du membre');
 
 console.log(results.join('\n'));
 console.log('\n✅ Tous les endpoints testés répondent correctement.');

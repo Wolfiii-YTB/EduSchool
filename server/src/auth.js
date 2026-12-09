@@ -7,7 +7,7 @@ export const hashPassword = (plain) => bcrypt.hashSync(plain, 10);
 export const comparePassword = (plain, hash) => bcrypt.compareSync(plain, hash);
 export const signToken = (user) =>
   jwt.sign(
-    { id: user.id, role: user.role, tenant_id: user.tenant_id },
+    { id: user.id, role: user.role, tenant_id: user.tenant_id, account_id: user.account_id || null },
     JWT_SECRET,
     { expiresIn: '7d' }
   );

@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { ArrowRight, BookOpen, BriefcaseBusiness, CheckCircle2, Eye, EyeOff, GraduationCap, Lock, Mail, ShieldCheck, Sparkles } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { ArrowLeft, ArrowRight, BookOpen, BriefcaseBusiness, CheckCircle2, Eye, EyeOff, GraduationCap, Lock, Mail, ShieldCheck, Sparkles } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 
 const demos = [
@@ -13,6 +14,7 @@ const demos = [
   { label: 'Parent', email: 'pascale.martin@lycee.fr', icon: CheckCircle2, color: 'text-teal-600 bg-teal-50' },
   { label: 'Entreprise', email: 'alexandre.lefevre@novatech.fr', icon: BriefcaseBusiness, color: 'text-violet-600 bg-violet-50' },
   { label: 'Employé', email: 'camille.renard@novatech.fr', icon: Sparkles, color: 'text-rose-600 bg-rose-50' },
+  { label: 'École + Entreprise', email: 'camille.dual@eduschool.fr', icon: Sparkles, color: 'text-fuchsia-600 bg-fuchsia-50' },
 ];
 
 export default function Login() {
@@ -88,6 +90,10 @@ export default function Login() {
       {/* Form panel */}
       <div className="flex flex-1 items-center justify-center bg-white px-5 py-10 sm:px-10">
         <div className="w-full max-w-[440px]">
+          <div className="mb-6 flex items-center justify-between text-xs font-semibold">
+            <Link to="/accueil" className="flex items-center gap-1 text-slate-500 hover:text-brand-600"><ArrowLeft size={14} /> Retour à l’accueil</Link>
+            <Link to="/inscription" className="text-brand-600 hover:underline">Créer une session</Link>
+          </div>
           <div className="mb-8 flex items-center gap-2 lg:hidden">
             <div className="grid h-10 w-10 place-items-center rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 text-lg">🎓</div>
             <span className="font-display text-xl font-extrabold">EduSchool</span>

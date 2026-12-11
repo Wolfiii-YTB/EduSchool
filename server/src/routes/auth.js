@@ -93,8 +93,11 @@ router.post('/login', (req, res) => {
       }
     }
   }
-  if (!account || !comparePassword(password, account.password_hash)) {
-    return res.status(401).json({ error: 'Identifiants incorrects' });
+  if (!account) {
+    return res.status(401).json({ error: 'Aucun compte avec cet email. Vérifiez l’adresse ou créez votre session.' });
+  }
+  if (!comparePassword(password, account.password_hash)) {
+    return res.status(401).json({ error: 'Mot de passe incorrect pour ce compte.' });
   }
 
   const spaces = getSpaces(account.id);

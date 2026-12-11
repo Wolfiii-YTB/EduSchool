@@ -41,6 +41,7 @@ function scope(sql, params, column, ids) {
 router.get('/overview', (req, res) => {
   const { id, role, tenant_id } = req.user;
   const tenant = get('SELECT type FROM tenants WHERE id=?', tenant_id);
+  if (!tenant) return res.status(401).json({ error: 'Session expirée, veuillez vous reconnecter' });
   const data = {
     announcements: all(`SELECT a.*, u.first_name||' '||u.last_name AS author FROM announcements a
       LEFT JOIN users u ON u.id=a.author_id WHERE a.tenant_id=? ORDER BY a.pinned DESC, a.created_at DESC LIMIT 5`, tenant_id),
@@ -465,10 +466,12 @@ router.post('/events', requireRole(...SCHOOL_ADMINS, 'secretary', 'company_admin
 /* ------------------------------------------------------------- Settings API */
 router.get('/settings', (req, res) => {
   const t = get('SELECT * FROM tenants WHERE id=?', req.user.tenant_id);
+  if (!t) return res.status(401).json({ error: 'Session expirée, veuillez vous reconnecter' });
   res.json({ ...t, settings: JSON.parse(t.settings || '{}') });
 });
 router.put('/settings', requireRole(...SCHOOL_ADMINS, 'secretary', 'company_admin'), (req, res) => {
   const t = get('SELECT settings FROM tenants WHERE id=?', req.user.tenant_id);
+  if (!t) return res.status(401).json({ error: 'Session expirée, veuillez vous reconnecter' });
   const merged = { ...JSON.parse(t.settings || '{}'), ...req.body };
   run('UPDATE tenants SET settings=? WHERE id=?', JSON.stringify(merged), req.user.tenant_id);
   res.json({ ok: true, settings: merged });
